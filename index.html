@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Seen — Emergency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* =============================================================
+   SCREEN 7 — EMERGENCY
+   Dark register signals serious context; brand teal recedes,
+   red leads as the urgency accent. Four semantic-colored type
+   icons distinguish emergency categories at-a-glance.
+   ============================================================= */
+:root {
+  --teal: #0F4C53;
+  --teal-deep: #082F34;
+  --teal-mist: #ECF1F1;
+  --amber: #FBBF24;
+  --bg-warm: #FAFAF7;
+  --bg-warmer: #F5F3EC;
+  --text-primary: #0A0908;
+  --text-dark: #3E3833;
+  --text-secondary: #5F5C53;
+  --text-tertiary: #6F6C63;
+  --border-soft: #E8E6DD;
+  --red: #DC2626;
+  --red-bg: #FEE2E2;
+
+  /* Dark-mode tokens for this screen */
+  --em-bg: #0A0908;
+  --em-bg-elevated: #1C1B19;
+  --em-border: rgba(255, 255, 255, 0.08);
+  --em-border-strong: rgba(255, 255, 255, 0.16);
+  --em-text: #FFFFFF;
+  --em-text-secondary: rgba(255, 255, 255, 0.72);
+  --em-text-tertiary: rgba(255, 255, 255, 0.56);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 390px;
+  height: 792px;
+  overflow: hidden;
+}
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: transparent;
+  color: var(--em-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* iPhone 15 Pro — Natural Titanium frame.
+   Swapped from Black Titanium (#0D0D0D) because it was invisible
+   against the dark emergency screen content. Natural Titanium
+   provides clear visibility while remaining an authentic Apple color.
+   Sizing (390x792, 6px padding, 58px radius) IDENTICAL to all other screens. */
+.phone-frame {
+  background: #9C9590;
+  border-radius: 58px;
+  padding: 6px;
+  width: 390px;
+  position: relative;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.30),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.18);
+}
+.phone-frame::after {
+  content: '';
+  position: absolute;
+  right: -2.5px; top: 175px;
+  width: 3.5px; height: 80px;
+  background: linear-gradient(90deg, #7A736C, #A8A09A);
+  border-radius: 0 2px 2px 0;
+}
+.phone-frame::before {
+  content: '';
+  position: absolute;
+  left: -2.5px; top: 195px;
+  width: 3.5px; height: 40px;
+  background: linear-gradient(270deg, #7A736C, #A8A09A);
+  border-radius: 2px 0 0 2px;
+}
+.phone-screen {
+  background: var(--em-bg);
+  border-radius: 52px;
+  overflow: hidden;
+  position: relative;
+  height: 780px;
+}
+
+/* === STATUS BAR (58px, white-on-dark) === */
+.phone-statusbar {
+  height: 58px;
+  padding: 18px 28px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--em-text);
+  letter-spacing: -0.3px;
+  position: relative;
+  z-index: 5;
+}
+.phone-statusbar::before {
+  content: ''; position: absolute;
+  left: 50%; top: 8px;
+  width: 122px; height: 36px;
+  background: #000000;
+  border-radius: 22px;
+  transform: translateX(-50%);
+}
+.phone-statusbar-icons { display: flex; gap: 5px; align-items: center; }
+.phone-statusbar-signal { display: flex; gap: 1.5px; align-items: flex-end; height: 10px; }
+.phone-statusbar-signal span { display: block; width: 3px; border-radius: 1px; background: var(--em-text); }
+.phone-statusbar-signal span:nth-child(1) { height: 4px; }
+.phone-statusbar-signal span:nth-child(2) { height: 6px; }
+.phone-statusbar-signal span:nth-child(3) { height: 8px; }
+.phone-statusbar-signal span:nth-child(4) { height: 10px; }
+.phone-statusbar-battery { width: 23px; height: 11px; border: 1.2px solid var(--em-text); border-radius: 3px; position: relative; }
+.phone-statusbar-battery::after { content: ''; position: absolute; right: -3px; top: 50%; width: 1.8px; height: 5px; background: var(--em-text); border-radius: 0 1px 1px 0; transform: translateY(-50%); }
+.phone-statusbar-battery-fill { position: absolute; inset: 1.5px; width: calc(100% - 3px); background: var(--em-text); border-radius: 1px; }
+
+/* === SCROLL CONTAINER === */
+.phone-content {
+  height: calc(780px - 58px);
+  overflow-y: auto;
+  padding: 4px 22px 22px;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+}
+.phone-content::-webkit-scrollbar { display: none; }
+
+/* ===============================================================
+   HEADER — back button (left) + EMERGENCY tag (right)
+   Two-element layout creates left-right balance that keeps the
+   page from feeling left-heavy. The tag also serves dual purpose:
+   visual counterweight + status indicator.
+   =============================================================== */
+.em-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.em-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  padding: 6px 12px 6px 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--em-text);
+  cursor: pointer;
+  letter-spacing: 0.1px;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+.em-back:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--em-border-strong);
+  transform: translateY(-1px);
+}
+.em-back:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.08);
+}
+.em-back-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* EMERGENCY tag — right side of header, status + balancing weight */
+.em-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(220, 38, 38, 0.16);
+  color: #FCA5A5;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+.em-tag-dot {
+  width: 6px; height: 6px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: em-pulse 1.4s ease-in-out infinite;
+}
+@keyframes em-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.7); }
+}
+
+/* ===============================================================
+   HERO — single-line title + sub. No tag block here (tag is
+   in header). One-line title avoids the cluttered two-line look.
+   =============================================================== */
+.em-hero {
+  margin-top: 28px;
+}
+.em-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+  color: var(--em-text);
+  margin-bottom: 10px;
+}
+.em-sub {
+  font-size: 13px;
+  color: var(--em-text-secondary);
+  line-height: 1.5;
+  max-width: 300px;
+}
+
+/* ===============================================================
+   LOCATION PING — "we're sending your location silently"
+   Refactored: removed random mint color (#5EEAD4) that wasn't in
+   the design system. Now uses brand teal-tinted bg + white icon
+   for a calm reassurance moment that ties to the project palette.
+   =============================================================== */
+.em-location {
+  margin-top: 18px;
+  background: rgba(15, 76, 83, 0.28);
+  border: 1px solid rgba(15, 76, 83, 0.45);
+  border-radius: 12px;
+  padding: 12px 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.em-location-icon {
+  width: 30px; height: 30px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--em-text);
+  flex-shrink: 0;
+  position: relative;
+}
+.em-location-icon::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  animation: em-location-pulse 2s ease-out infinite;
+}
+@keyframes em-location-pulse {
+  0%   { opacity: 1; transform: scale(0.95); }
+  100% { opacity: 0; transform: scale(1.42); }
+}
+.em-location-text {
+  font-size: 11.5px;
+  color: var(--em-text-secondary);
+  line-height: 1.4;
+}
+.em-location-text strong { color: var(--em-text); font-weight: 800; }
+
+/* ===============================================================
+   OPTIONS LIST
+   =============================================================== */
+.em-section-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--em-text-tertiary);
+  margin-top: 22px;
+  margin-bottom: 12px;
+}
+.em-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.em-option {
+  background: var(--em-bg-elevated);
+  border: 1px solid var(--em-border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  width: 100%;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.22s ease;
+}
+.em-option:hover {
+  background: #25231F;
+  border-color: var(--em-border-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.40);
+}
+.em-option:active {
+  transform: scale(0.985);
+  background: var(--em-bg-elevated);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.30);
+}
+.em-option-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+/* Semantic color per emergency type (informational color — these distinguish
+   categories at a glance, which is the point of this UI). */
+.em-option-icon.medical    { background: rgba(220, 38, 38, 0.22); color: #FCA5A5; }
+.em-option-icon.security   { background: rgba(99, 102, 241, 0.22); color: #A5B4FC; }
+.em-option-icon.electrical { background: rgba(251, 191, 36, 0.20); color: #FCD34D; }
+.em-option-icon.hazard     { background: rgba(34, 197, 94, 0.20); color: #86EFAC; }
+
+.em-option-body { flex: 1; min-width: 0; }
+.em-option-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--em-text);
+  line-height: 1.2;
+  margin-bottom: 3px;
+  letter-spacing: -0.2px;
+}
+.em-option-call {
+  font-size: 10.5px;
+  color: var(--em-text-tertiary);
+  line-height: 1.4;
+}
+.em-option-call strong {
+  color: var(--amber);
+  font-weight: 800;
+}
+.em-option-arrow {
+  width: 26px; height: 26px;
+  border-radius: 999px;
+  background: var(--em-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--em-text);
+  flex-shrink: 0;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.em-option:hover .em-option-arrow {
+  background: var(--em-border-strong);
+  transform: translateX(2px);
+}
+
+/* === FOOTER === */
+.em-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 10px;
+  color: var(--em-text-tertiary);
+  text-align: center;
+  line-height: 1.55;
+}
+.em-footer strong { color: var(--em-text-secondary); font-weight: 800; }
+.em-footer-number { color: var(--em-text); }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="phone-screen">
+
+    <!-- Status bar -->
+    <div class="phone-statusbar">
+      <span>9:41</span>
+      <div class="phone-statusbar-icons">
+        <div class="phone-statusbar-signal"><span></span><span></span><span></span><span></span></div>
+        <svg width="14" height="11" viewBox="0 0 14 11" fill="none">
+          <path d="M7 1.5C9 1.5 11 2.5 12.5 4M7 4.5C8 4.5 9 5 9.5 5.5M7 8.5L7 8.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <div class="phone-statusbar-battery"><div class="phone-statusbar-battery-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="phone-content">
+
+      <!-- HEADER — back (left) + EMERGENCY tag (right) for balance -->
+      <div class="em-header">
+        <button class="em-back" id="backBtn" aria-label="Back">
+          <span class="em-back-icon">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>Back</span>
+        </button>
+        <div class="em-tag">
+          <span class="em-tag-dot"></span>
+          <span>Emergency</span>
+        </div>
+      </div>
+
+      <!-- HERO — single-line title + sub -->
+      <div class="em-hero">
+        <div class="em-title">How can we help?</div>
+        <div class="em-sub">Tap to call. Your location and identity will be sent automatically.</div>
+      </div>
+
+      <!-- LOCATION PING -->
+      <div class="em-location">
+        <div class="em-location-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M12 21C12 21 5 14.5 5 9.5C5 5.91 8.13 3 12 3C15.87 3 19 5.91 19 9.5C19 14.5 12 21 12 21Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/>
+            <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.9" fill="none"/>
+          </svg>
+        </div>
+        <div class="em-location-text">
+          <strong>Coach S4 · Berth 31</strong> — sending your location silently
+        </div>
+      </div>
+
+      <!-- SECTION LABEL -->
+      <div class="em-section-title">Choose an emergency type</div>
+
+      <!-- OPTIONS -->
+      <div class="em-options">
+
+        <!-- Medical -->
+        <button class="em-option" data-type="medical">
+          <div class="em-option-icon medical">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="7" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M9 7V5C9 4.4 9.4 4 10 4H14C14.6 4 15 4.4 15 5V7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 11V17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M9 14H15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="em-option-body">
+            <div class="em-option-title">Medical emergency</div>
+            <div class="em-option-call">Calls <strong>139</strong> · Railway Helpline</div>
+          </div>
+          <div class="em-option-arrow">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Security -->
+        <button class="em-option" data-type="security">
+          <div class="em-option-icon security">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L4 5.5V12C4 16.5 7.5 20.5 12 22C16.5 20.5 20 16.5 20 12V5.5L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 10V14M12 17V17.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="em-option-body">
+            <div class="em-option-title">Security or threat</div>
+            <div class="em-option-call">Calls <strong>182</strong> · Railway Protection Force</div>
+          </div>
+          <div class="em-option-arrow">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Electrical -->
+        <button class="em-option" data-type="electrical">
+          <div class="em-option-icon electrical">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L4 14H11L10 22L20 9H13L13 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="rgba(252, 211, 77, 0.2)"/>
+            </svg>
+          </div>
+          <div class="em-option-body">
+            <div class="em-option-title">Electrical hazard</div>
+            <div class="em-option-call">Sparking, smoke, shock · <strong>139 + RPF</strong></div>
+          </div>
+          <div class="em-option-arrow">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Hazard / Spillage -->
+        <button class="em-option" data-type="hazard">
+          <div class="em-option-icon hazard">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L2 21H22L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="rgba(134, 239, 172, 0.15)"/>
+              <path d="M12 10V14M12 17V17.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="em-option-body">
+            <div class="em-option-title">Hazardous spill</div>
+            <div class="em-option-call">Blood, vomit, chemicals · <strong>139 + OBHS</strong></div>
+          </div>
+          <div class="em-option-arrow">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </button>
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="em-footer">
+        For life-threatening situations, call <span class="em-footer-number"><strong>112</strong></span> directly.<br>This screen routes to the right team automatically.
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* Emergency option interactions — visual feedback for the prototype */
+document.querySelectorAll('.em-option').forEach(el => {
+  el.addEventListener('click', () => {
+    // Visual feedback only in prototype — would dial the number in production
+    el.style.transform = 'scale(0.96)';
+    setTimeout(() => { el.style.transform = ''; }, 150);
+  });
+});
+</script>
+
+</body>
+</html>
